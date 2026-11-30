@@ -84,7 +84,7 @@ public class DictionaryCorrectnessCheckerVEC extends DictionaryCorrectnessChecke
 	private Set<String> derivationCanAdminStress;
 	private Set<String> stemCanAdmitStress;
 
-	private static final String SINGLE_POS_NOT_PRESENT = "Part-of-Speech not unique";
+	private static final String SINGLE_POS_NOT_PRESENT = "{} has a Part-of-Speech that is not unique ({})";
 	private static final String UNNECESSARY_STRESS = "{} have unnecessary stress";
 	private static final String WORD_WITH_VAN_EL_CANNOT_CONTAIN_NON_VAN_EL = "Word with ƚ cannot contain non-ƚ, {}";
 	private static final String WORD_WITH_VAN_EL_CANNOT_CONTAIN_RULE = "Word with ƚ cannot contain rule {} or {}, {}";
@@ -215,7 +215,7 @@ public class DictionaryCorrectnessCheckerVEC extends DictionaryCorrectnessChecke
 	private static void incompatibilityCheck(final Inflection inflection, final int index){
 		final List<String> pos = inflection.getMorphologicalFieldPartOfSpeech();
 		if(pos.size() > 1)
-			EventBusService.publish(new LinterWarning(SINGLE_POS_NOT_PRESENT)
+			EventBusService.publish(new LinterWarning(SINGLE_POS_NOT_PRESENT, inflection.getWord(), String.join(", ", pos))
 				.withIndex(index));
 	}
 
