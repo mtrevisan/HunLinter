@@ -61,7 +61,7 @@ public class WorkersProgressPopup{
 	private final JPopupMenu popup = new JPopupMenu();
 
 	/** The running workers (keyed by identity), in order of start. */
-	private final Map<Object, Row> rows = new LinkedHashMap<>(0);
+	private final Map<Key, Row> rows = new LinkedHashMap<>(0);
 	/** Workers that terminated during the current batch (a batch ends when no worker is running anymore). */
 	private int finishedInBatch;
 	/** The value shown by the main progress bar (monotonic inside a batch). */
@@ -99,7 +99,7 @@ public class WorkersProgressPopup{
 	 * @param progress	The progress of the worker [0, 100].
 	 */
 	public final void update(final Object worker, final String name, final int progress){
-		Row row = rows.get(worker);
+		Row row = rows.get(new Key(worker));
 		if(row == null){
 			//each time a worker starts the overall progress restarts from zero (already running workers count from their current progress)
 			finishedInBatch = 0;
@@ -111,7 +111,7 @@ public class WorkersProgressPopup{
 				popup.setVisible(false);
 				onCancel.accept(worker);
 			});
-			rows.put(worker, row);
+			rows.put(new Key(worker), row);
 			rebuild();
 		}
 		row.setProgress(progress);
@@ -121,7 +121,7 @@ public class WorkersProgressPopup{
 
 	/** The worker is terminated (completed, failed or cancelled): it counts as 100% for the overall progress. */
 	public final void finish(final Object worker){
-		final Row row = rows.remove(worker);
+		final Row row = rows.remove(new Key(worker));
 		if(row == null)
 			return;
 
@@ -140,7 +140,7 @@ public class WorkersProgressPopup{
 	 * count as completed), so the main progress bar is recomputed from the remaining workers of the batch (and can go back).
 	 */
 	public final void cancel(final Object worker){
-		if(rows.remove(worker) == null)
+		if(rows.remove(new Key(worker)) == null)
 			return;
 
 		displayedProgress = getOverallProgress();
@@ -216,6 +216,22 @@ public class WorkersProgressPopup{
 			show();
 	}
 
+
+	/**
+	 * Identity key: workers override `equals`/`hashCode` (based on their data), so a new worker started right after an aborted one
+	 * would be mistaken for it, and would inherit its (stale) progress.
+	 */
+	private record Key(Object worker){
+		@Override
+		public boolean equals(final Object obj){
+			return (obj instanceof final Key other && worker == other.worker);
+		}
+
+		@Override
+		public int hashCode(){
+			return System.identityHashCode(worker);
+		}
+	}
 
 	private static final class Row{
 		private final JPanel panel = new JPanel();

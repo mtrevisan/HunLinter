@@ -51,6 +51,7 @@ public abstract class WorkerAbstract<WD extends WorkerData> extends SwingWorker<
 	private static final Logger LOGGER = LoggerFactory.getLogger(WorkerAbstract.class);
 
 	public static final String PROPERTY_WORKER_CANCELLED = "worker-cancelled";
+	public static final String PROPERTY_WORKER_SCHEDULED = "worker-scheduled";
 
 
 	public final PropertyChangeEvent propertyChangeEventWorkerCancelled = new PropertyChangeEvent(this, PROPERTY_WORKER_CANCELLED, false, true);
@@ -73,6 +74,17 @@ public abstract class WorkerAbstract<WD extends WorkerData> extends SwingWorker<
 		Objects.requireNonNull(workerData, "Worker data cannot be null");
 
 		this.workerData = workerData;
+	}
+
+	/**
+	 * Notify the listeners (synchronously, before the thread starts) so that the progress bar can be zeroed right away, then execute the
+	 * worker.
+	 * <p>NOTE: {@link SwingWorker#execute()} is final, so this has to be called in place of it.</p>
+	 */
+	public final void start(){
+		firePropertyChange(PROPERTY_WORKER_SCHEDULED, false, true);
+
+		super.execute();
 	}
 
 	public final void setProcessor(final Function<?, ?> processor){

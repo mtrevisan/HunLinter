@@ -107,6 +107,7 @@ import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
 import javax.swing.KeyStroke;
 import javax.swing.MenuSelectionManager;
+import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
@@ -988,11 +989,24 @@ public class MainFrame extends JFrame implements ActionListener, PropertyChangeL
 							workersProgress.cancel(worker);
 						else
 							workersProgress.finish(worker);
-						WorkerManager.callOnEnd(worker.getWorkerName());
+						WorkerManager.callOnEnd(worker);
 					}
 				}
 			}
 			case WorkerAbstract.PROPERTY_WORKER_CANCELLED -> mainProgressBar.setForeground(MultiProgressBarUI.ERROR_COLOR);
+			case WorkerAbstract.PROPERTY_WORKER_SCHEDULED -> {
+				//zero the progress bar before the worker thread starts
+				if(evt.getSource() instanceof final WorkerAbstract<?> worker){
+					final Runnable reset = () -> {
+						mainProgressBar.setForeground(MultiProgressBarUI.MAIN_COLOR);
+						workersProgress.update(worker, worker.getWorkerName(), 0);
+					};
+					if(SwingUtilities.isEventDispatchThread())
+						reset.run();
+					else
+						SwingUtilities.invokeLater(reset);
+				}
+			}
 		}
 	}
 

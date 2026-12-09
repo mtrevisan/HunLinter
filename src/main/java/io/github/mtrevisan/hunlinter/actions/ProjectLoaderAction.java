@@ -129,7 +129,7 @@ public class ProjectLoaderAction extends AbstractAction{
 					initialize.accept(temporaryFont);
 
 				worker.addPropertyChangeListener(propertyChangeListener);
-				worker.execute();
+				worker.start();
 			}
 			catch(final IOException | SAXException | ProjectNotFoundException | LanguageNotChosenException e){
 				worker.cancel();

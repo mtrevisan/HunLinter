@@ -92,7 +92,7 @@ public class DictionarySorterAction extends AbstractAction{
 						parserManager.stopFileListener();
 
 						worker.addPropertyChangeListener(propertyChangeListener);
-						worker.execute();
+						worker.start();
 					},
 					worker -> {
 						//change color of progress bar to reflect an error

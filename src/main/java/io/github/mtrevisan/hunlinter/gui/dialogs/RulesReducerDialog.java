@@ -340,6 +340,10 @@ public class RulesReducerDialog extends JDialog implements ActionListener, Prope
 
 	@Override
 	public final void propertyChange(final PropertyChangeEvent evt){
+		//ignore the late events of a previous (cancelled) worker, they would move the progress bar of the new one
+		if(evt.getSource() != rulesReducerWorker)
+			return;
+
 		switch(evt.getPropertyName()){
 			case MainFrame.PROPERTY_NAME_PROGRESS -> {
 				final int progress = (Integer)evt.getNewValue();

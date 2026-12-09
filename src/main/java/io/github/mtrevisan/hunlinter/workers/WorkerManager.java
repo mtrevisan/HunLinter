@@ -93,7 +93,12 @@ public class WorkerManager{
 		}
 	}
 
-	public static void callOnEnd(final String workerName){
+	public static void callOnEnd(final WorkerAbstract<?> endedWorker){
+		final String workerName = endedWorker.getWorkerName();
+		//a late end event of an aborted worker must not consume the callbacks of the worker that has been started after it
+		if(WORKERS.get(workerName) != endedWorker)
+			return;
+
 		final Consumer<WorkerAbstract<?>> onEnding = ON_ENDS.remove(workerName);
 		if(onEnding != null)
 			onEnding.accept(WORKERS.get(workerName));

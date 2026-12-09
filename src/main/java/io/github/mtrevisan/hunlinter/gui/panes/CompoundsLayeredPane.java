@@ -310,7 +310,7 @@ public class CompoundsLayeredPane extends JLayeredPane implements ActionListener
             loadInputButton.setEnabled(false);
 
             worker.addPropertyChangeListener(propertyChangeListener);
-            worker.execute();
+            worker.start();
          },
          compounds -> {
             final StringJoiner sj = new StringJoiner(StringUtils.LF);

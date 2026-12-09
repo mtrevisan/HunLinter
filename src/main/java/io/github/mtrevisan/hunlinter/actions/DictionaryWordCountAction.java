@@ -73,7 +73,7 @@ public class DictionaryWordCountAction extends AbstractAction{
 				setEnabled(false);
 
 				worker.addPropertyChangeListener(propertyChangeListener);
-				worker.execute();
+				worker.start();
 			},
 			worker -> {
 				//change color of progress bar to reflect an error
